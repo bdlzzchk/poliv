@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Полив растений</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1a12;
+    --card: #162019;
+    --border: #1f3024;
+    --green: #4ade80;
+    --accent: #86efac;
+    --warn: #fb923c;
+    --danger: #f87171;
+    --text: #e2f0e6;
+    --muted: #6b8f72;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    max-width: 900px;
+    width: 100%;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 260px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(74, 222, 128, 0.08);
+  }
+
+  /* ===== СЮДА ВСТАВИТЬ ФОТО ===== */
+  .card-photo {
+    width: 100%;
+    height: 200px;
+    background: #0d2210; /* фон пока нет фото */
+    overflow: hidden;
+  }
+
+  .card-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  /* ================================ */
+
+  .card-body { padding: 16px 18px 18px; }
+
+  .status-bar {
+    background: #0a1a0d;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+
+  .status-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+
+  .timer {
+    font-size: 1.55rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    transition: color 0.5s;
+  }
+
+  .timer.ok   { color: var(--green); }
+  .timer.warn { color: var(--warn); }
+  .timer.over { color: var(--danger); }
+
+  .progress-wrap {
+    height: 3px;
+    background: #0a1a0d;
+    border-radius: 4px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s linear, background 0.5s;
+  }
+
+  .btn-water {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 12px;
+    background: var(--green);
+    color: #0a1a0d;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .btn-water:hover  { background: var(--accent); }
+  .btn-water:active { transform: scale(0.97); }
+
+  .last-watered {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  @media (max-width: 480px) {
+    .card { width: 100%; max-width: 340px; }
+  }
+</style>
+</head>
+<body>
+<div class="cards">
+
+  <!-- ==================== КАРТОЧКА 1 ==================== -->
+  <div class="card" id="card-1">
+    <div class="card-photo">
+      <img src="2дня.jpg"alt="">
+    </div>
+    <div class="card-body"> 
+      <div class="status-bar">
+        <div class="status-label" id="slabel-1">—</div>
+        <div class="timer" id="timer-1">--:--:--</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="prog-1"></div>
+      </div>
+      <button class="btn-water" onclick="water(1)">💧 Полить</button>
+      <div class="last-watered" id="last-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== КАРТОЧКА 2 ==================== -->
+  <div class="card" id="card-2">
+    <div class="card-photo">
+      <img src="2дня2.jpg" alt=""> 
+    </div>
+    <div class="card-body">
+      <div class="status-bar">
+        <div class="status-label" id="slabel-2">—</div>
+        <div class="timer" id="timer-2">--:--:--</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="prog-2"></div>
+      </div>
+      <button class="btn-water" onclick="water(2)">💧 Полить</button>
+      <div class="last-watered" id="last-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== КАРТОЧКА 3 ==================== -->
+  <div class="card" id="card-3">
+    <div class="card-photo">
+      <img src="2дня3.jpg" alt=""> 
+    </div>
+    <div class="card-body">
+      <div class="status-bar">
+        <div class="status-label" id="slabel-3">—</div>
+        <div class="timer" id="timer-3">--:--:--</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="prog-3"></div>
+      </div>
+      <button class="btn-water" onclick="water(3)">💧 Полить</button>
+      <div class="last-watered" id="last-3"></div>
+    </div>
+  </div>
+
+  <!-- ==================== КАРТОЧКА 4 ==================== -->
+  <div class="card" id="card-4">
+    <div class="card-photo">
+      <img src="5дней.jpg" alt=""> 
+    </div>
+    <div class="card-body">
+      <div class="status-bar">
+        <div class="status-label" id="slabel-4">—</div>
+        <div class="timer" id="timer-4">--:--:--</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="prog-4"></div>
+      </div>
+      <button class="btn-water" onclick="water(4)">💧 Полить</button>
+      <div class="last-watered" id="last-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== КАРТОЧКА 5 ==================== -->
+  <div class="card" id="card-5">
+    <div class="card-photo">
+      <img src="5дней2.jpg" alt=""> 
+    </div>
+    <div class="card-body">
+      <div class="status-bar">
+        <div class="status-label" id="slabel-5">—</div>
+        <div class="timer" id="timer-5">--:--:--</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="prog-5"></div>
+      </div>
+      <button class="btn-water" onclick="water(5)">💧 Полить</button>
+      <div class="last-watered" id="last-5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== КАРТОЧКА 6 ==================== -->
+  <div class="card" id="card-6">
+    <div class="card-photo">
+      <img src="10дней.jpg" alt=""> 
+    </div>
+    <div class="card-body">
+      <div class="status-bar">
+        <div class="status-label" id="slabel-6">—</div>
+        <div class="timer" id="timer-6">--:--:--</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="prog-6"></div>
+      </div>
+      <button class="btn-water" onclick="water(6)">💧 Полить</button>
+      <div class="last-watered" id="last-6"></div>
+    </div>
+  </div>
+
+  <!-- ==================== КАРТОЧКА 7 ==================== -->
+  <div class="card" id="card-7">
+    <div class="card-photo">
+      <img src="15дней.jpg" alt=""> 
+    </div>
+    <div class="card-body">
+      <div class="status-bar">
+        <div class="status-label" id="slabel-7">—</div>
+        <div class="timer" id="timer-7">--:--:--</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="prog-7"></div>
+      </div>
+      <button class="btn-water" onclick="water(7)">💧 Полить</button>
+      <div class="last-watered" id="last-7"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+//  НАСТРОЙКИ — меняй только здесь
+// ============================================================
+const PLANTS = [
+  { id: 1, interval: 2  }, // интервал полива в днях
+  { id: 2, interval: 2 },
+  { id: 3, interval: 2  },
+  { id: 4, interval: 5  },
+  { id: 5, interval: 5  },
+  { id: 6, interval: 10  },
+  { id: 7, interval: 15 },
+];
+// ============================================================
+
+const STORAGE_KEY = 'plant_tracker_v3';
+let timers = {};
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch { return {}; }
+}
+
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function pad(n) { return n.toString().padStart(2, '0'); }
+
+function formatTime(ms) {
+  const neg = ms < 0;
+  const abs = Math.abs(ms);
+  const d = Math.floor(abs / 86400000);
+  const h = Math.floor((abs % 86400000) / 3600000);
+  const m = Math.floor((abs % 3600000) / 60000);
+  const s = Math.floor((abs % 60000) / 1000);
+  const sign = neg ? '−' : '';
+  return d > 0
+    ? `${sign}${d}д ${pad(h)}:${pad(m)}:${pad(s)}`
+    : `${sign}${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+function statusClass(ms) {
+  if (ms < 0) return 'over';
+  if (ms < 86400000) return 'warn';
+  return 'ok';
+}
+
+function statusText(ms) {
+  if (ms < 0) {
+    const d = Math.floor(Math.abs(ms) / 86400000);
+    return d > 0 ? `Просрочено на ${d} ${plural(d,'день','дня','дней')}` : 'Полив просрочен!';
+  }
+  if (ms < 86400000) return 'Поливать сегодня';
+  const d = Math.floor(ms / 86400000);
+  return `Осталось ${d} ${plural(d,'день','дня','дней')}`;
+}
+
+function plural(n, a, b, c) {
+  const m = n % 100;
+  if (m >= 11 && m <= 14) return c;
+  switch (n % 10) { case 1: return a; case 2: case 3: case 4: return b; default: return c; }
+}
+
+function progressColor(cls) {
+  if (cls === 'over') return '#f87171';
+  if (cls === 'warn') return '#fb923c';
+  return '#4ade80';
+}
+
+function updateCard(plant, lastWatered) {
+  const remaining = (lastWatered + plant.interval * 86400000) - Date.now();
+  const cls = statusClass(remaining);
+  const pct = Math.max(0, Math.min(100, ((Date.now() - lastWatered) / (plant.interval * 86400000)) * 100));
+
+  document.getElementById(`timer-${plant.id}`).textContent = formatTime(remaining);
+  document.getElementById(`timer-${plant.id}`).className = `timer ${cls}`;
+  document.getElementById(`slabel-${plant.id}`).textContent = statusText(remaining);
+
+  const prog = document.getElementById(`prog-${plant.id}`);
+  prog.style.width = pct + '%';
+  prog.style.background = progressColor(cls);
+}
+
+function setLastWateredText(id, ts) {
+  const d = new Date(ts).toLocaleString('ru-RU', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' });
+  document.getElementById(`last-${id}`).textContent = `Последний полив: ${d}`;
+}
+
+function water(id) {
+  const state = loadState();
+  state[id] = Date.now();
+  saveState(state);
+  setLastWateredText(id, state[id]);
+
+  const btn = document.querySelector(`#card-${id} .btn-water`);
+  btn.textContent = '✅ Полито!';
+  btn.style.background = '#86efac';
+  setTimeout(() => { btn.innerHTML = '💧 Полить'; btn.style.background = ''; }, 1500);
+}
+
+function init() {
+  const state = loadState();
+
+  PLANTS.forEach(plant => {
+    if (!state[plant.id]) {
+      state[plant.id] = Date.now();
+    }
+    saveState(state);
+
+    setLastWateredText(plant.id, state[plant.id]);
+    updateCard(plant, loadState()[plant.id]);
+    timers[plant.id] = setInterval(() => {
+      updateCard(plant, loadState()[plant.id]);
+    }, 1000);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
